@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<h2>Settings</h2>
+<div class="card"><p>Configuration file mounted at:</p><pre>{{ config_path }}</pre><h3>Current configuration</h3><pre>{{ cfg | tojson(indent=2) }}</pre><p>Edit <code>config/tdss_config.json</code> on the host if the project folder or EasyWave paths change.</p></div>
+{% endblock %}

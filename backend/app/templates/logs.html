@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h2>Run logs<br>{{run_id}}</h2>
+<p><a href="/runs/{{run_id}}">← Back to run</a></p>
+{% for name, content in logs.items() %}
+<div class="card"><h3>{{name}}</h3><pre>{{content}}</pre></div>
+{% endfor %}
+{% if not logs %}<div class="card"><p>No logs found yet.</p></div>{% endif %}
+{% endblock %}

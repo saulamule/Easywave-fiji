@@ -1,0 +1,42 @@
+FIJI NTWC TDSS MODEL SUMMARY
+Generated UTC: 2026-08-13T01:56:29Z
+Run: 20260630_124736_tonga_m85_operational_test_earthquake
+Scenario: tonga_m85_operational_test
+Source type: earthquake
+Mw: 8.5  Lat: -19.22  Lon: -173.89  Depth km: 12.0
+Strike/Dip/Rake: 205.0/45.0/90.0
+Status: completed_needs_review
+Progress: 100%
+
+Product readiness:
+- scenario_json: READY
+- scenario_poi: READY
+- okada_initial_surface: READY
+- poi_summary: READY
+- max_wave_grid: READY
+- simulation_video: READY
+- bulletin_draft: READY
+- warning_bulletin: WAITING
+- maps: READY
+- inundation_okada_initial_surface: WAITING
+- inundation_poi_summary: WAITING
+- inundation_max_wave_grid: WAITING
+- inundation_simulation_video: WAITING
+- inundation_maps: WAITING
+- run_log: READY
+
+POI summary excerpt:
+ID ETA EWH
+SUVA  65.77  0.000
+LAUTOKA  74.00  0.000
+SIGATOKA  67.72  0.000
+LABASA  71.73  0.000
+LEVUKA  66.23  0.000
+VANUABALAVU  59.12  0.000
+ONOILAU  40.10  0.000
+NUKUALOFA  23.92  0.020
+NEIAFU   0.07    inf
+PANGAI   2.02    inf
+NIUATOPUTAPU  30.78    inf
+EUA  13.73  0.184
+

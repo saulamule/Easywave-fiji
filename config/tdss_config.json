@@ -1,0 +1,140 @@
+{
+  "tdss_port": 8150,
+  "project_root_wsl": "/mnt/c/Users/saula.mule/Downloads/FJ_TDSS_M6_FIXED",
+  "easywave_executable_wsl": "/home/saulamule/easywave/bin/easywave",
+  "default_grid_wsl": "/home/saulamule/easywave_examples/examples/tst_sp_30s.grd",
+  "default_propagation_grid_wsl": "/home/saulamule/easywave_examples/examples/tst_sp_30s.grd",
+  "default_nested_enabled": true,
+  "default_inundation_grid_wsl": "/home/saulamule/easywave_examples/examples/test_sp.grd",
+  "default_logo_wsl": "/home/saulamule/easywave_examples/examples/fiji_seismology_logo.png",
+  "default_duration_min": 180,
+  "default_progress_min": 10,
+  "default_propagation_min": 5,
+  "default_inundation_duration_min": 60,
+  "default_inundation_progress_min": 5,
+  "default_inundation_propagation_min": 5,
+  "default_nesting_profile": "suva_target_area_1",
+  "default_propagation_region": "R1",
+  "default_inundation_region": "R4",
+  "nesting_profiles": {
+    "suva_target_area_1": {
+      "id": "suva_target_area_1",
+      "name": "Suva target area 1",
+      "target_area": "Suva",
+      "description": "R1-R4 nesting grid system for Suva inundation modelling.",
+      "active_propagation_region": "R1",
+      "active_inundation_region": "R4",
+      "regions": [
+        {
+          "id": "R1",
+          "name": "Regional propagation",
+          "longitude": "170/190",
+          "latitude": "-30/-12",
+          "lon_min": 170.0,
+          "lon_max": 190.0,
+          "lat_min": -30.0,
+          "lat_max": -12.0,
+          "grid_arc_min": 1.0,
+          "nx": 1200,
+          "ny": 1080,
+          "data": "GEBCO_2023",
+          "role": "propagation",
+          "grid_wsl": "/home/saulamule/easywave_examples/examples/tst_sp_30s.grd",
+          "expected_grid_wsl": "/home/saulamule/easywave_grids/suva/R1_suva_gebco2023_1min.grd"
+        },
+        {
+          "id": "R2",
+          "name": "Fiji-Tonga intermediate",
+          "longitude": "177/180",
+          "latitude": "-19.5/-17",
+          "lon_min": 177.0,
+          "lon_max": 180.0,
+          "lat_min": -19.5,
+          "lat_max": -17.0,
+          "grid_arc_min": 0.333333,
+          "nx": 540,
+          "ny": 450,
+          "data": "GEBCO_2023",
+          "role": "intermediate",
+          "grid_wsl": "",
+          "expected_grid_wsl": "/home/saulamule/easywave_grids/suva/R2_suva_gebco2023_20sec.grd"
+        },
+        {
+          "id": "R3",
+          "name": "Suva approach",
+          "longitude": "177.5/178.83333",
+          "latitude": "-18.66667/-17.5",
+          "lon_min": 177.5,
+          "lon_max": 178.83333,
+          "lat_min": -18.66667,
+          "lat_max": -17.5,
+          "grid_arc_min": 0.111111,
+          "nx": 720,
+          "ny": 630,
+          "data": "GEBCO_2023",
+          "role": "intermediate",
+          "grid_wsl": "",
+          "expected_grid_wsl": "/home/saulamule/easywave_grids/suva/R3_suva_gebco2023_6_666sec.grd"
+        },
+        {
+          "id": "R4",
+          "name": "Suva coastal/inundation",
+          "longitude": "178.33333/178.5",
+          "latitude": "-18.25/-18",
+          "lon_min": 178.33333,
+          "lon_max": 178.5,
+          "lat_min": -18.25,
+          "lat_max": -18.0,
+          "grid_arc_min": 0.037037,
+          "nx": 270,
+          "ny": 270,
+          "data": "GEBCO_2023 + SRTM 1-arc sec",
+          "role": "inundation",
+          "grid_wsl": "/home/saulamule/easywave_examples/examples/test_sp.grd",
+          "expected_grid_wsl": "/home/saulamule/easywave_grids/suva/R4_suva_gebco2023_srtm_2_222sec.grd"
+        }
+      ]
+    }
+  },
+  "external_assets": {
+    "tsucat": {
+      "name": "TsuCAT 4.3.2",
+      "type": "decision_support_catalogue",
+      "linux_jar": "D:\\Tsucat\\TsuCAT_4_3_2_Linux.jar",
+      "windows_exe": "D:\\Tsucat\\TsuCAT_4_3_2_Windows.exe",
+      "manual": "D:\\Tsucat\\TsuCATManual4.3.2.pdf",
+      "role": "Reference tsunami catalogue, source/event review, and offline decision-support comparison.",
+      "status": "registered_not_automated"
+    },
+    "fiji_20m_dem": {
+      "name": "Fiji 20 m DEM",
+      "type": "coastal_elevation_dem",
+      "source_zip": "D:\\fiji_20m_dem.zip",
+      "role": "High-resolution land elevation input for coastal grid preparation and future inundation products.",
+      "target_region": "Fiji",
+      "status": "registered_pending_grid_conversion"
+    },
+    "atlas": {
+      "name": "Atlas 3.8.1",
+      "type": "mapping_gis_tool",
+      "windows_installer": "D:\\Atlas_windows-x64_3_8_1.exe",
+      "role": "External GIS/map product review tool; not part of the automated FastAPI run path.",
+      "status": "registered_not_automated"
+    },
+    "ptha18": {
+      "name": "PTHA18",
+      "type": "probabilistic_hazard_source_library",
+      "source_zip": "C:\\Users\\saula.mule\\Downloads\\ptha-master.zip",
+      "role": "Offline probabilistic tsunami hazard and source-scenario library support.",
+      "status": "registered_not_automated"
+    },
+    "comcot": {
+      "name": "COMCOT",
+      "type": "alternate_nested_tsunami_solver",
+      "source_zip": "C:\\Users\\saula.mule\\Downloads\\COMCOT-master.zip",
+      "role": "Future alternate nested-grid propagation/inundation solver adapter.",
+      "status": "registered_not_automated"
+    }
+  },
+  "notes": "GAPS remains on 8080. TDSS M8 uses host port 8150 by default. Suva target area 1 uses R1 propagation and R4 coastal/inundation outputs; R2/R3 are reserved for full nested boundary-condition coupling."
+}

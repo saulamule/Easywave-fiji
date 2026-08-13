@@ -1,0 +1,12 @@
+services:
+  fj-tdss:
+    build: ./backend
+    container_name: fj-tdss-m8
+    ports:
+      - "8150:8080"
+    volumes:
+      - ./runs:/app/runs
+      - ./config:/app/config
+    environment:
+      - TDSS_CONFIG=/app/config/tdss_config.json
+    restart: unless-stopped

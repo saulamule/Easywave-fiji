@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block content %}
+<div class="card">
+  <h2>SeisComP Event Import</h2>
+  <p class="muted">Milestone 4 scaffold. Paste event parameters from SeisComP, scolv, GAPS, W-phase, or moment tensor review. TDSS will create an EasyWave-ready Okada scenario folder and WSL runner.</p>
+</div>
+<div class="grid">
+  <div class="card">
+    <h3>Import event manually</h3>
+    <form method="post" action="/seiscomp/import">
+      <label>Event ID <input name="event_id" value="manual_event_001"></label>
+      <label>Magnitude Mw <input name="mw" type="number" step="0.1" value="7.8"></label>
+      <label>Latitude <input name="lat" type="number" step="0.01" value="-20.55"></label>
+      <label>Longitude <input name="lon" type="number" step="0.01" value="-175.38"></label>
+      <label>Depth km <input name="depth_km" type="number" step="0.1" value="18"></label>
+      <label>Strike <input name="strike" type="number" step="1" value="205"></label>
+      <label>Dip <input name="dip" type="number" step="1" value="25"></label>
+      <label>Rake <input name="rake" type="number" step="1" value="90"></label>
+      <label>Duration minutes <input name="duration_min" type="number" value="120"></label>
+      <button class="btn" type="submit">Import and create TDSS run</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Sample events</h3>
+    <table>
+      <tr><th>Event</th><th>Action</th></tr>
+      {% for e in sample_events %}
+      <tr><td>{{e.event_id}}<br><span class="muted smalltext">Mw {{e.mw}}, {{e.lat}}, {{e.lon}}</span></td><td><a class="btn btn2" href="/seiscomp/sample/{{loop.index0}}">Create</a></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+<div class="card">
+<h3>Future live connection</h3>
+<p>This page will later subscribe to SeisComP messaging or poll FDSN/GAPS-backed event feeds. For now, it creates reproducible run folders from copied event parameters.</p>
+</div>
+{% endblock %}

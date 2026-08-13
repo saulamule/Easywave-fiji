@@ -1,0 +1,262 @@
+{% extends "base.html" %}{% block content %}
+<h2>Operational GIS Map</h2>
+<div class="map-layout">
+  <aside class="map-panel card">
+    <h3>Scenario Workspace</h3>
+    <p class="muted smalltext">Click the map or drag the source marker to set latitude and longitude. The fault preview rotates with strike.</p>
+    <form method="post" action="/runs" id="mapScenarioForm">
+      <input type="hidden" name="mechanism" value="reverse">
+      <input type="hidden" name="no_video" value="on">
+      <label>Scenario name</label>
+      <input name="name" id="name" value="tonga_m85_operational_test">
+      <label>Source type</label>
+      <select name="source_type" id="source_type">
+        <option value="earthquake" selected>earthquake</option>
+        <option value="volcano">volcano</option>
+        <option value="landslide">landslide</option>
+        <option value="historical">historical</option>
+      </select>
+      <div class="two">
+        <div><label>Mw</label><input name="mw" id="mw" type="number" step="0.1" value="8.5"></div>
+        <div><label>Depth km</label><input name="depth_km" id="depth_km" type="number" step="0.1" value="12"></div>
+      </div>
+      <div class="two">
+        <div><label>Latitude</label><input name="lat" id="lat" type="number" step="0.001" value="-19.22"></div>
+        <div><label>Longitude</label><input name="lon" id="lon" type="number" step="0.001" value="-173.89"></div>
+      </div>
+      <h4>Fault geometry</h4>
+      <div class="two">
+        <div><label>Strike</label><input name="strike" id="strike" type="number" step="1" value="205"></div>
+        <div><label>Dip</label><input name="dip" id="dip" type="number" step="1" value="45"></div>
+      </div>
+      <div class="two">
+        <div><label>Rake</label><input name="rake" id="rake" type="number" step="1" value="90"></div>
+        <div><label>Slip m</label><input name="slip_m" id="slip_m" type="number" step="0.01" value="4.47"></div>
+      </div>
+      <div class="two">
+        <div><label>Length km</label><input name="length_km" id="length_km" type="number" step="0.01" value="305.49"></div>
+        <div><label>Width km</label><input name="width_km" id="width_km" type="number" step="0.01" value="101.16"></div>
+      </div>
+      <h4>Runtime</h4>
+      <div class="two">
+        <div><label>Duration min</label><input name="duration_min" id="duration_min" type="number" value="180"></div>
+        <div><label>Progress min</label><input name="progress_min" id="progress_min" type="number" value="10"></div>
+      </div>
+      <input type="hidden" name="propagation_min" value="{{ cfg.default_propagation_min or 5 }}">
+      <input type="hidden" name="grid_wsl" value="{{ cfg.default_propagation_grid_wsl or cfg.default_grid_wsl }}">
+      <input type="hidden" name="nested_enabled" value="on">
+      <input type="hidden" name="inundation_grid_wsl" value="{{ cfg.default_inundation_grid_wsl or cfg.default_grid_wsl }}">
+      <input type="hidden" name="inundation_duration_min" value="{{ cfg.default_inundation_duration_min or 60 }}">
+      <input type="hidden" name="inundation_progress_min" value="{{ cfg.default_inundation_progress_min or 5 }}">
+      <input type="hidden" name="inundation_propagation_min" value="{{ cfg.default_inundation_propagation_min or 5 }}">
+      <label>Scenario POIs</label>
+      <textarea name="pois" class="hidden-pois">SUVA 178.42 -18.22
+LAUTOKA 177.27 -17.36
+SIGATOKA 177.50 -18.65
+LABASA 179.37 -16.43
+LEVUKA 178.83 -17.68
+VANUABALAVU -178.95 -17.25
+ONOILAU -178.60 -20.68
+NUKUALOFA -175.20 -21.14
+NEIAFU -173.98 -18.65
+PANGAI -174.35 -19.80
+NIUATOPUTAPU -173.78 -15.95
+EUA -174.95 -21.38
+PORTVILA 168.31 -17.73
+TANNA 169.22 -19.53
+ANEITYUM 169.77 -20.23</textarea>
+      <p><button class="btn" type="submit">Create Scenario</button></p>
+    </form>
+    <div class="legend-box">
+      <div><span class="legend-dot epic"></span>Selected source</div>
+      <div><span class="legend-dot poi"></span>POIs</div>
+      <div><span class="legend-dot hist"></span>Catalog earthquake source</div>
+      <div><span class="legend-dot volc"></span>SATREPS volcanoes</div>
+      <div><span class="legend-dot sta"></span>Stations / tide gauges</div>
+    </div>
+  </aside>
+  <section class="card map-card">
+    {% if run_id %}<p class="muted">Run overlay: <strong>{{run_id}}</strong></p>{% endif %}
+    <div id="tdssMap"></div>
+    <div class="map-footer">
+      <span id="mouseCoord">Move mouse over map</span>
+      <span>Fiji centered, Tonga east, Vanuatu west</span>
+    </div>
+  </section>
+</div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ8PVlr7tGfgP1T5iVmQwpTQIX6JIM=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const pois = {{ pois | tojson }};
+const volcanoes = {{ volcanoes | tojson }};
+const stations = {{ stations | tojson }};
+const sources = {{ sources | tojson }};
+const scenario = {{ scenario | tojson }};
+
+function toDisplayLon(lon){
+  lon = parseFloat(lon);
+  while(lon < 160) lon += 360;
+  while(lon > 200) lon -= 360;
+  return lon;
+}
+function toModelLon(lon){
+  lon = parseFloat(lon);
+  while(lon > 180) lon -= 360;
+  while(lon < -180) lon += 360;
+  return lon;
+}
+function fmtLon(lon){
+  const x = toModelLon(lon);
+  return x >= 0 ? `${x.toFixed(3)} deg E` : `${Math.abs(x).toFixed(3)} deg W`;
+}
+
+const map = L.map('tdssMap', {
+  worldCopyJump: false,
+  zoomControl: true,
+  minZoom: 4,
+  maxZoom: 10,
+  maxBounds: [[-31.5, 158.0], [-8.0, 191.0]],
+  maxBoundsViscosity: 0.65
+});
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 10,
+  noWrap: false,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const operationalBounds = L.latLngBounds([[-25.5, 164.0], [-12.0, 188.0]]);
+const fijiBounds = L.latLngBounds([[-21.6, 176.0], [-15.0, 182.5]]);
+const tongaBounds = L.latLngBounds([[-22.8, 181.8], [-15.0, 187.2]]);
+const vanuatuBounds = L.latLngBounds([[-22.5, 166.0], [-13.0, 171.5]]);
+map.fitBounds(operationalBounds, {padding:[18,18]});
+
+function markerHtml(cls, text){ return `<div class="map-marker ${cls}">${text}</div>`; }
+function divIcon(cls, text){ return L.divIcon({html: markerHtml(cls,text), className:'tdss-div-icon', iconSize:[28,28], iconAnchor:[14,14]}); }
+
+const graticuleLayer = L.layerGroup().addTo(map);
+for(let lon=160; lon<=200; lon+=5){
+  L.polyline([[-31.5, lon], [-8.0, lon]], {color:'#315f8c', weight:1, opacity:0.32, dashArray:'4 8'}).addTo(graticuleLayer);
+}
+for(let lat=-30; lat<=-10; lat+=5){
+  L.polyline([[lat, 158.0], [lat, 191.0]], {color:'#315f8c', weight:1, opacity:0.32, dashArray:'4 8'}).addTo(graticuleLayer);
+}
+
+const poiLayer = L.layerGroup().addTo(map);
+pois.forEach(p => {
+  const displayLon = toDisplayLon(p.lon);
+  L.marker([p.lat, displayLon], {icon: divIcon('poi','P')})
+   .bindPopup(`<b>${p.name}</b><br>${p.type}<br>${p.lat}, ${fmtLon(displayLon)}`)
+   .addTo(poiLayer);
+});
+
+const volcanoLayer = L.layerGroup().addTo(map);
+volcanoes.forEach(v => {
+  const displayLon = toDisplayLon(v.lon);
+  L.marker([v.lat, displayLon], {icon: divIcon('volc','V')})
+   .bindPopup(`<b>${v.name}</b><br>${v.country}<br><button onclick="useVolcano('${v.name.replaceAll("'", "")}', ${v.lat}, ${toModelLon(displayLon)})">Use as source</button>`)
+   .addTo(volcanoLayer);
+});
+
+const stationLayer = L.layerGroup().addTo(map);
+stations.forEach(s => {
+  const displayLon = toDisplayLon(s.lon);
+  L.marker([s.lat, displayLon], {icon: divIcon('sta','S')})
+   .bindPopup(`<b>${s.name}</b><br>${s.type}<br>${s.lat}, ${fmtLon(displayLon)}`)
+   .addTo(stationLayer);
+});
+
+const sourceCatalogLayer = L.layerGroup().addTo(map);
+sources.forEach(src => {
+  const displayLon = toDisplayLon(src.lon);
+  L.marker([src.lat, displayLon], {icon: divIcon('hist','E')})
+   .bindPopup(`<b>${src.name}</b><br>${src.type}<br>Mw ${src.mw}, depth ${src.depth_km} km<br>Strike ${src.strike}, dip ${src.dip}, rake ${src.rake}<br><button onclick="useCatalogSource('${src.name.replaceAll("'", "")}', ${src.lat}, ${toModelLon(displayLon)}, ${src.mw}, ${src.depth_km}, ${src.strike}, ${src.dip}, ${src.rake}, ${src.length_km}, ${src.width_km}, ${src.slip_m})">Load source</button>`)
+   .addTo(sourceCatalogLayer);
+});
+
+const regionLayer = L.layerGroup().addTo(map);
+L.marker([-17.8,178.2], {icon: L.divIcon({html:'<div class="country-label">FIJI</div>', className:'', iconSize:[100,30]})}).addTo(regionLayer);
+L.marker([-18.5,168.5], {icon: L.divIcon({html:'<div class="country-label">VANUATU</div>', className:'', iconSize:[130,30]})}).addTo(regionLayer);
+L.marker([-20.4,184.8], {icon: L.divIcon({html:'<div class="country-label">TONGA</div>', className:'', iconSize:[110,30]})}).addTo(regionLayer);
+
+let sourceMarker = null;
+let faultLine = null;
+function setSource(lat, lon, label='Selected source'){
+  const modelLon = toModelLon(lon);
+  const displayLon = toDisplayLon(modelLon);
+  document.getElementById('lat').value = parseFloat(lat).toFixed(3);
+  document.getElementById('lon').value = modelLon.toFixed(3);
+  if(sourceMarker) map.removeLayer(sourceMarker);
+  sourceMarker = L.marker([lat, displayLon], {icon: divIcon('epic','X'), draggable:true})
+    .addTo(map)
+    .bindPopup(`<b>${label}</b><br>${parseFloat(lat).toFixed(3)}, ${fmtLon(displayLon)}`)
+    .openPopup();
+  sourceMarker.on('dragend', e => {
+    const ll = e.target.getLatLng();
+    setSource(ll.lat, ll.lng, 'Dragged source');
+  });
+  drawFaultPreview();
+}
+function drawFaultPreview(){
+  const lat = parseFloat(document.getElementById('lat').value || '-19.22');
+  const modelLon = parseFloat(document.getElementById('lon').value || '-173.89');
+  const lon = toDisplayLon(modelLon);
+  const strike = parseFloat(document.getElementById('strike').value || '205');
+  const lengthKm = parseFloat(document.getElementById('length_km').value || '305.49');
+  const halfDeg = (lengthKm/2) / 111.0;
+  const rad = (90 - strike) * Math.PI / 180.0;
+  const dlat = Math.sin(rad) * halfDeg;
+  const dlon = Math.cos(rad) * halfDeg / Math.cos(lat*Math.PI/180.0);
+  const pts = [[lat-dlat, lon-dlon], [lat+dlat, lon+dlon]];
+  if(faultLine) map.removeLayer(faultLine);
+  faultLine = L.polyline(pts, {color:'#ffcc00', weight:5, opacity:0.95}).addTo(map).bindPopup('Fault strike preview');
+}
+function useVolcano(name, lat, lon){
+  document.getElementById('name').value = name.toLowerCase().replaceAll(' ','_').replaceAll('/','_') + '_screening';
+  document.getElementById('source_type').value = 'volcano';
+  setSource(lat, lon, name);
+}
+function useCatalogSource(name, lat, lon, mw, depth, strike, dip, rake, length, width, slip){
+  document.getElementById('name').value = name.toLowerCase().replaceAll(' ','_').replaceAll('.','').replaceAll('/','_');
+  document.getElementById('source_type').value = 'earthquake';
+  document.getElementById('mw').value = mw;
+  document.getElementById('depth_km').value = depth;
+  document.getElementById('strike').value = strike;
+  document.getElementById('dip').value = dip;
+  document.getElementById('rake').value = rake;
+  document.getElementById('length_km').value = length;
+  document.getElementById('width_km').value = width;
+  document.getElementById('slip_m').value = slip;
+  setSource(lat, lon, name);
+}
+map.on('click', e => setSource(e.latlng.lat, e.latlng.lng));
+map.on('mousemove', e => document.getElementById('mouseCoord').innerText = `Lat ${e.latlng.lat.toFixed(3)}  Lon ${fmtLon(e.latlng.lng)}`);
+['strike','length_km','lat','lon'].forEach(id => document.getElementById(id).addEventListener('input', drawFaultPreview));
+
+const viewControl = L.control({position:'topleft'});
+viewControl.onAdd = function(){
+  const div = L.DomUtil.create('div', 'view-control leaflet-bar');
+  div.innerHTML = `<button type="button" title="Southwest Pacific view">Region</button><button type="button" title="Fiji view">Fiji</button><button type="button" title="Tonga view">Tonga</button><button type="button" title="Vanuatu view">Vanuatu</button>`;
+  const buttons = div.getElementsByTagName('button');
+  buttons[0].onclick = (e) => {L.DomEvent.stop(e); map.fitBounds(operationalBounds, {padding:[18,18]});};
+  buttons[1].onclick = (e) => {L.DomEvent.stop(e); map.fitBounds(fijiBounds, {padding:[20,20]});};
+  buttons[2].onclick = (e) => {L.DomEvent.stop(e); map.fitBounds(tongaBounds, {padding:[20,20]});};
+  buttons[3].onclick = (e) => {L.DomEvent.stop(e); map.fitBounds(vanuatuBounds, {padding:[20,20]});};
+  L.DomEvent.disableClickPropagation(div);
+  return div;
+};
+viewControl.addTo(map);
+
+L.control.layers(null, {'Lat/lon grid': graticuleLayer, 'POIs': poiLayer, 'Catalog earthquake sources': sourceCatalogLayer, 'SATREPS volcanoes': volcanoLayer, 'Seismic stations / tide gauges': stationLayer, 'Country labels': regionLayer}, {collapsed:false}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+
+if(scenario){
+  setSource(parseFloat(scenario.lat), parseFloat(scenario.lon), scenario.name || 'Run source');
+  document.getElementById('name').value = scenario.name || 'run_source';
+  if(scenario.source_type) document.getElementById('source_type').value = scenario.source_type;
+  ['mw','depth_km','strike','dip','rake','length_km','width_km','slip_m','duration_min','progress_min'].forEach(id => { if(scenario[id] !== undefined) document.getElementById(id).value = scenario[id]; });
+} else {
+  setSource(-19.22, -173.89, 'Tonga Mw8.5 operational test');
+}
+</script>
+{% endblock %}

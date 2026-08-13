@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block content %}
+<h2>Run<br>{{ run_id }}</h2>
+<p>Status: <span class="status status-{{status.status}}">{{ status.status }}</span> - {{ status.message }}</p>
+<p><a href="/runs">Back to Runs</a> | <a href="/">Dashboard</a></p>
+
+<div class="card"><h2>Progress</h2>
+  <div class="bar big"><span style="width:{{status.progress.percent or 0}}%"></span></div>
+  <p>{{status.progress.percent or 0}}% - latest model time {{status.progress.latest_seconds or 0}} / {{status.progress.target_seconds or 0}} seconds. SSH files: {{status.progress.ssh_count or 0}}</p>
+</div>
+
+<div class="card"><h2>Run This In WSL</h2>
+<pre>cd {{ cfg.project_root_wsl }}
+bash runs/{{run_id}}/run_in_wsl.sh</pre>
+<p><a class="btn btn2" href="/runs/{{run_id}}/files/README.txt">Download README.txt</a> <a class="btn btn2" href="/runs/{{run_id}}/logs">View Logs</a> <a class="btn btn2" href="/map?run_id={{run_id}}">Map Preview</a></p>
+<p>Refresh this page after the WSL job starts. M8 detects SSH files, POI summaries, maximum wave grids, maps, bulletins, and video products automatically.</p>
+</div>
+
+<div class="card"><h2>Product Readiness</h2>
+  <div class="product-grid">{% for k,v in products.items() %}<div class="product {{'ready' if v else 'missing'}}"><strong>{{k.replace('_',' ')}}</strong><br>{{'Ready' if v else 'Waiting'}}</div>{% endfor %}</div>
+</div>
+
+<div class="card"><h2>Warning Bulletins</h2>
+  <p>Draft warning bulletins are generated from the scenario parameters and POI wave summary. Duty Officer review is still required before public issue.</p>
+  <p>
+    <a class="btn" href="/runs/{{run_id}}/build-products">Build / Refresh Products</a>
+    {% if products.warning_bulletin %}
+    <a class="btn btn2" href="/runs/{{run_id}}/files/warning_bulletin.txt">Text Bulletin</a>
+    <a class="btn btn2" href="/runs/{{run_id}}/files/warning_bulletin.html">HTML Bulletin</a>
+    {% endif %}
+    {% if products.bulletin_draft %}
+    <a class="btn btn2" href="/runs/{{run_id}}/files/bulletin_draft.txt">Basic Draft</a>
+    {% endif %}
+  </p>
+  {% if not products.warning_bulletin %}<p><strong>Status:</strong> Waiting. Click Build / Refresh Products after EasyWave outputs are ready.</p>{% endif %}
+</div>
+
+{% if status.quality and status.quality.flags %}
+<div class="card"><h2>Quality Review</h2>
+  {% for flag in status.quality.flags %}
+    <div class="product missing">
+      <strong>{{ flag.title }}</strong><br>
+      {{ flag.message }}
+      {% if flag["items"] %}<br><small>{{ flag["items"] | join(', ') }}</small>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card"><h2>Scenario Parameters</h2><pre>{{ scenario | tojson(indent=2) }}</pre></div>
+
+<div class="card"><h2>Logs</h2>
+{% if logs %}{% for log in logs %}<h4>{{log.name}}</h4><pre>{{log.text}}</pre>{% endfor %}{% else %}<p>No log files detected yet.</p>{% endif %}
+</div>
+
+<div class="card"><h2>Files</h2><ul>{% for f in files %}<li><a href="/runs/{{run_id}}/files/{{f.name}}">{{f.name}}</a> - {{f.size}} bytes</li>{% endfor %}</ul></div>
+{% endblock %}

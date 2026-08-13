@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h2>Scenario Library</h2>
+<div class="card"><h2>Historical / earthquake screening scenarios</h2><table><tr><th>Name</th><th>Mw</th><th>Location</th><th></th></tr>{% for s in historical %}<tr><td>{{s.name}}</td><td>{{s.mw}}</td><td>{{s.lat}}, {{s.lon}}</td><td><a class="btn btn2" href="/new?kind=historical&preset={{loop.index0}}">Use</a></td></tr>{% endfor %}</table></div>
+<div class="card"><h2>SATREPS / volcano screening scenarios</h2><table><tr><th>Name</th><th>Mw proxy</th><th>Location</th><th></th></tr>{% for s in volcanoes %}<tr><td>{{s.name}}</td><td>{{s.mw}}</td><td>{{s.lat}}, {{s.lon}}</td><td><a class="btn btn2" href="/new?kind=volcano&preset={{loop.index0}}">Use</a></td></tr>{% endfor %}</table></div>
+{% endblock %}

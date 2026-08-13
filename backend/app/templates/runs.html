@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block content %}
+<h2>Scenario Runs</h2>
+<div class="card">
+  <p><a class="btn" href="/map">Create Scenario From Map</a></p>
+  {% if runs %}
+  <table>
+    <tr><th>Run</th><th>Status</th><th>Progress</th><th>Scenario</th><th>Products</th><th>Files</th><th>Size</th></tr>
+    {% for r in runs %}
+    <tr>
+      <td><a href="/runs/{{r.id}}">{{r.id}}</a></td>
+      <td><span class="status status-{{r.status}}">{{r.status}}</span></td>
+      <td>{{r.progress.percent or 0}}%</td>
+      <td>{{r.scenario.name or "-"}}<br><span class="muted smalltext">{{r.scenario.source_type or "-"}}</span></td>
+      <td>{{ r.products.values()|select|list|length }} ready</td>
+      <td>{{r.files}}</td>
+      <td>{{r.size_mb}} MB</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No runs yet.</p>{% endif %}
+</div>
+{% endblock %}

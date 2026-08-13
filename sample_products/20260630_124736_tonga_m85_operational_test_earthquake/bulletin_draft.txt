@@ -1,0 +1,4 @@
+FIJI NTWC DRAFT BULLETIN
+Scenario: tonga_m85_operational_test
+Source: earthquake, Mw 8.5, lat -19.22, lon -173.89.
+This is a model scenario product. Review EasyWave outputs and duty officer procedures before operational use.

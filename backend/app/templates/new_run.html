@@ -1,0 +1,132 @@
+{% extends "base.html" %}{% block content %}
+<h2>New Scenario</h2>
+<p class="muted">Use this form for direct data entry, or open the <a href="/map">Operational Map</a> to click and drag the source location.</p>
+<form method="post" action="/runs">
+<div class="card">
+  <h3>Scenario type</h3>
+  <div class="row">
+    <div>
+      <label>Source type</label>
+      <select name="source_type">
+        <option value="earthquake" {% if kind=='earthquake' %}selected{% endif %}>Earthquake - Okada finite fault</option>
+        <option value="volcano" {% if kind=='volcano' %}selected{% endif %}>Volcano screening source</option>
+        <option value="historical" {% if kind=='historical' %}selected{% endif %}>Historical screening source</option>
+        <option value="landslide" {% if kind=='landslide' %}selected{% endif %}>Landslide screening source</option>
+      </select>
+    </div>
+    <div><label>Scenario name</label><input name="name" value="{{ source.name if source else 'manual_okada_test' }}"></div>
+    <div>
+      <label>Mechanism</label>
+      <select name="mechanism">
+        <option value="reverse" {% if not source or source.mechanism=='reverse' %}selected{% endif %}>Reverse/thrust</option>
+        <option value="normal" {% if source and source.mechanism=='normal' %}selected{% endif %}>Normal</option>
+        <option value="strike-slip" {% if source and source.mechanism=='strike-slip' %}selected{% endif %}>Strike-slip</option>
+      </select>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <h3>Source parameters</h3>
+  <div class="row">
+    <div><label>Mw</label><input id="mw" name="mw" type="number" step="0.1" value="{{ source.mw if source else 8.1 }}"></div>
+    <div><label>Latitude</label><input name="lat" type="number" step="0.01" value="{{ source.lat if source else -18.22 }}"></div>
+    <div><label>Longitude</label><input name="lon" type="number" step="0.01" value="{{ source.lon if source else 178.42 }}"></div>
+    <div><label>Depth km</label><input name="depth_km" type="number" step="0.1" value="{{ source.depth_km if source else 12 }}"></div>
+  </div>
+  <h3>Fault geometry</h3>
+  <div class="row">
+    <div><label>Strike</label><input name="strike" type="number" step="1" value="{{ source.strike if source else 205 }}"></div>
+    <div><label>Dip</label><input name="dip" type="number" step="1" value="{{ source.dip if source else 45 }}"></div>
+    <div><label>Rake</label><input name="rake" type="number" step="1" value="{{ source.rake if source else 90 }}"></div>
+    <div><label>Length km</label><input id="length" name="length_km" type="number" step="0.01" value="{{ source.length_km if source else 305.49 }}"></div>
+    <div><label>Width km</label><input id="width" name="width_km" type="number" step="0.01" value="{{ source.width_km if source else 101.16 }}"></div>
+    <div><label>Slip m</label><input id="slip" name="slip_m" type="number" step="0.01" value="{{ source.slip_m if source else 4.47 }}"></div>
+  </div>
+  <button class="btn btn2" type="button" onclick="estimateFault()">Estimate fault from Mw</button>
+</div>
+<div class="card">
+  <h3>Propagation and coastal grids</h3>
+  <div class="row">
+    <div>
+      <label>Nesting profile</label>
+      <select name="nesting_profile">
+        {% for profile_id, profile in nesting_profiles.items() %}
+        <option value="{{ profile_id }}" {% if profile_id == default_nesting_profile.id %}selected{% endif %}>{{ profile.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Propagation region</label>
+      <select name="propagation_region">
+        {% for region in default_nesting_profile.regions %}
+        <option value="{{ region.id }}" {% if region.id == default_nesting_profile.active_propagation_region %}selected{% endif %}>{{ region.id }} - {{ region.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Coastal/inundation region</label>
+      <select name="inundation_region">
+        {% for region in default_nesting_profile.regions %}
+        <option value="{{ region.id }}" {% if region.id == default_nesting_profile.active_inundation_region %}selected{% endif %}>{{ region.id }} - {{ region.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <table>
+    <tr>
+      <th>Region</th>
+      <th>Longitude</th>
+      <th>Latitude</th>
+      <th>Grid size arc min</th>
+      <th>Grid nx/ny</th>
+      <th>Data</th>
+      <th>Role</th>
+    </tr>
+    {% for region in default_nesting_profile.regions %}
+    <tr>
+      <td>{{ region.id }}</td>
+      <td>{{ region.longitude }}</td>
+      <td>{{ region.latitude }}</td>
+      <td>{{ region.grid_arc_min }}</td>
+      <td>{{ region.nx }}/{{ region.ny }}</td>
+      <td>{{ region.data }}</td>
+      <td>{{ region.role }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="muted">Suva target area 1 uses R1 for basin propagation and R4 for coastal/inundation POI products. R2 and R3 are preserved as intermediate-grid metadata until boundary-condition nesting is added.</p>
+  <div class="row">
+    <div><label>Coarse propagation grid path in WSL</label><input name="grid_wsl" value="{{ cfg.default_propagation_grid_wsl or cfg.default_grid_wsl }}"></div>
+    <div><label>Propagation duration minutes</label><input name="duration_min" type="number" value="{{ cfg.default_duration_min or 180 }}"></div>
+    <div><label>Propagation progress minutes</label><input name="progress_min" type="number" value="{{ cfg.default_progress_min or 10 }}"></div>
+    <div><label>Propagation output step minutes</label><input name="propagation_min" type="number" value="{{ cfg.default_propagation_min or 5 }}"></div>
+  </div>
+  <p><label><input type="checkbox" name="nested_enabled" checked style="width:auto"> Run separate coastal/inundation stage for POIs</label></p>
+  <div class="row">
+    <div><label>High-resolution coastal/inundation grid path in WSL</label><input name="inundation_grid_wsl" value="{{ cfg.default_inundation_grid_wsl or cfg.default_grid_wsl }}"></div>
+    <div><label>Inundation duration minutes</label><input name="inundation_duration_min" type="number" value="{{ cfg.default_inundation_duration_min or 60 }}"></div>
+    <div><label>Inundation progress minutes</label><input name="inundation_progress_min" type="number" value="{{ cfg.default_inundation_progress_min or 5 }}"></div>
+    <div><label>Inundation output step minutes</label><input name="inundation_propagation_min" type="number" value="{{ cfg.default_inundation_propagation_min or 5 }}"></div>
+  </div>
+  <p class="muted">The propagation stage produces basin-wide wave products. The coastal/inundation stage reruns the same Okada source on the higher-resolution grid so POI summaries remain stable for large events.</p>
+  <p><label><input type="checkbox" name="no_video" checked style="width:auto"> Skip video during compute run</label></p>
+</div>
+<div class="card">
+  <h3>POIs</h3>
+  <p class="muted">Add one POI per line: NAME longitude latitude. Dateline longitudes can use either 181.05 or -178.95; TDSS normalizes model coordinates.</p>
+  <textarea name="pois">{{ pois }}</textarea>
+  <p><button class="btn" type="submit">Create WSL-ready Scenario</button> <a class="btn btn2" href="/">Cancel</a></p>
+</div>
+</form>
+<script>
+function estimateFault(){
+  const mw = parseFloat(document.getElementById('mw').value || '8.0');
+  const length = Math.round(Math.pow(10, -2.44 + 0.59*mw) * 100) / 100;
+  const width = Math.round(Math.pow(10, -1.01 + 0.32*mw) * 100) / 100;
+  const slip = Math.max(0.1, Math.pow(10, -4.80 + 0.69*mw)).toFixed(2);
+  document.getElementById('length').value = length;
+  document.getElementById('width').value = width;
+  document.getElementById('slip').value = slip;
+}
+</script>
+{% endblock %}

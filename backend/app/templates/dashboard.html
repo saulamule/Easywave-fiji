@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block content %}
+<div class="grid">
+  <div class="card">
+    <div class="muted">System</div>
+    <div class="kpi">Online</div>
+    <span class="pill">M7</span><span class="pill">Okada</span><span class="pill">WSL bridge</span><span class="pill">POI tracking</span><span class="pill">GAPS-safe</span>
+  </div>
+  <div class="card">
+    <div class="muted">Runs</div>
+    <div class="kpi">{{ runs|length }}</div>
+    <a class="btn" href="/map">New Map Scenario</a> <a class="btn btn2" href="/runs">Runs</a>
+  </div>
+  <div class="card">
+    <div class="muted">TDSS port</div>
+    <code>{{ cfg.tdss_port or 8148 }}</code><br>
+    <div class="muted">EasyWave path</div>
+    <code>{{ cfg.easywave_executable_wsl }}</code>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent Runs</h2>
+  {% if runs %}
+  <table>
+    <tr><th>Run</th><th>Status</th><th>Progress</th><th>Scenario</th><th>Files</th><th>Size</th></tr>
+    {% for r in runs %}
+    <tr>
+      <td><a href="/runs/{{r.id}}">{{r.id}}</a></td>
+      <td><span class="status status-{{r.status}}">{{r.status}}</span></td>
+      <td><div class="bar"><span style="width:{{r.progress.percent or 0}}%"></span></div>{{r.progress.percent or 0}}%</td>
+      <td>{{r.scenario.name}}<br><span class="muted smalltext">{{r.scenario.source_type}} Mw {{r.scenario.mw}}</span></td>
+      <td>{{r.files}}</td>
+      <td>{{r.size_mb}} MB</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No runs yet. Start with the operational <a href="/map">Map</a>.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Milestone 7 Purpose</h2>
+  <p>M7 gives Fiji NTWC a map-first scenario form, run-folder creation, WSL EasyWave bridge scripts, product readiness tracking, and a health page that keeps TDSS on port 8148 while GAPS remains on 8080.</p>
+</div>
+{% endblock %}

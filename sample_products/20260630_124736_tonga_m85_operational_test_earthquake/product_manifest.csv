@@ -1,0 +1,11 @@
+product,ready,file
+scenario_json,yes,scenario.json
+scenario_poi,yes,scenario.poi
+okada_initial_surface,yes,okada_initial_surface.grd
+max_wave_grid,yes,eWave.2D.sshmax
+poi_summary,yes,eWave.poi.summary
+simulation_video,yes,simulation.mp4
+bulletin_draft,yes,bulletin_draft.txt
+warning_bulletin_txt,yes,warning_bulletin.txt
+warning_bulletin_html,yes,warning_bulletin.html
+run_log,yes,tdss_wsl_run.log

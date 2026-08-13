@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block content %}
+<div class="card"><h2>Operational Health</h2><p class="muted">GAPS-safe service separation and core dependency readiness.</p></div>
+<div class="grid">
+  <div class="card"><div class="muted">TDSS service</div><div class="kpi">{{health.status}}</div><span class="pill">Port {{health.port}}</span></div>
+  <div class="card"><div class="muted">GAPS warning</div><div class="kpi">Keep 8080</div><span class="pill">{{health.gaps_warning}}</span></div>
+  <div class="card"><div class="muted">Run archive</div><div class="kpi">{{health.runs}}</div><span class="pill">runs tracked</span></div>
+</div>
+<div class="card">
+  <h3>Status</h3>
+  <table><tr><th>Check</th><th>Value</th></tr>
+  {% for k,v in health.items() %}<tr><td>{{k}}</td><td><code>{{v}}</code></td></tr>{% endfor %}
+  </table>
+</div>
+<div class="card">
+<h3>Configured Paths</h3>
+<table><tr><th>Setting</th><th>Value</th></tr>
+{% for k,v in cfg.items() %}<tr><td>{{k}}</td><td><code>{{v}}</code></td></tr>{% endfor %}
+</table>
+</div>
+<div class="card">
+<h3>Port Plan</h3>
+<table><tr><th>Service</th><th>Recommended port</th></tr>
+<tr><td>GAPS / SeisComP web</td><td>8080</td></tr>
+<tr><td>TDSS M1</td><td>8088</td></tr>
+<tr><td>TDSS M2</td><td>8098</td></tr>
+<tr><td>TDSS M3</td><td>8108</td></tr>
+<tr><td>TDSS M4</td><td>8118</td></tr>
+<tr><td>TDSS M5</td><td>8128</td></tr>
+<tr><td>TDSS M6</td><td>8138</td></tr>
+<tr><td>TDSS M7</td><td>8148</td></tr>
+</table>
+</div>
+{% endblock %}

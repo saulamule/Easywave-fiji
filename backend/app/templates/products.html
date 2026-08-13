@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block content %}
+<h2>Products</h2>
+<div class="card">
+  <p>This page shows readiness for each operational product in every run folder.</p>
+  {% if runs %}
+  <table>
+    <tr>
+      <th>Run</th><th>Status</th><th>Scenario</th><th>scenario.json</th><th>scenario.poi</th><th>Okada grid</th><th>POI summary</th><th>Max grid</th><th>Video</th><th>Warning Bulletin</th><th>Basic Draft</th><th>Maps</th>
+    </tr>
+    {% for r in runs %}
+    <tr>
+      <td><a href="/runs/{{r.id}}">{{r.id}}</a></td>
+      <td>{{r.status}}</td>
+      <td>{{r.scenario.name or "-"}}</td>
+      <td>{{ "Ready" if r.products.scenario_json else "Waiting" }}</td>
+      <td>{{ "Ready" if r.products.scenario_poi else "Waiting" }}</td>
+      <td>{{ "Ready" if r.products.okada_initial_surface else "Waiting" }}</td>
+      <td>{{ "Ready" if r.products.poi_summary else "Waiting" }}</td>
+      <td>{{ "Ready" if r.products.max_wave_grid else "Waiting" }}</td>
+      <td>{{ "Ready" if r.products.simulation_video else "Optional" }}</td>
+      <td>{{ "Ready" if r.products.warning_bulletin else "Waiting" }}</td>
+      <td>{{ "Ready" if r.products.bulletin_draft else "Waiting" }}</td>
+      <td>{{ "Ready" if r.products.maps else "Waiting" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No products yet.</p>{% endif %}
+</div>
+{% endblock %}
